@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SMA Rizvi Textile Institute AI Helper - Get instant answers about programs, admissions, facilities, and more." />
+  <title>SMA Rizvi Textile Institute AI Helper</title>
+  <!-- Google Fonts for Icons and Modern Fonts -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@48,400,0,0" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@48,400,1,0" />
+  <style>
+    /* Importing Professional Fonts */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap');
+
+    :root {
+      --primary-color: #1e90ff;
+      --bg-color: #0f0f1f;
+      --chat-bg: rgba(20, 20, 40, 0.85);
+      --text-color: #e6e6ff;
+      --accent-color: #1e90ff;
+      --secondary-accent: #87cefa;
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-blur: blur(12px);
+      --shadow-glow: 0 0 12px rgba(30, 144, 255, 0.2);
+      --border-radius: 16px;
+      --dark-blue: #1e3a8a; /* Dark blue color for stop button */
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    body.show-chatbot {
+      overflow: hidden;
+    }
+
+    #chatbot-toggler {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      border: none;
+      height: 4rem;
+      width: 4rem;
+      display: flex;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--primary-color);
+      box-shadow: var(--shadow-glow);
+      transition: all 0.3s ease;
+      z-index: 1000;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 8px var(--accent-color), 0 0 16px var(--secondary-accent); }
+      50% { box-shadow: 0 0 16px var(--accent-color), 0 0 24px var(--secondary-accent); }
+      100% { box-shadow: 0 0 8px var(--accent-color), 0 0 16px var(--secondary-accent); }
+    }
+
+    #chatbot-toggler:hover {
+      transform: scale(1.1);
+    }
+
+    body.show-chatbot #chatbot-toggler {
+      transform: rotate(90deg);
+    }
+
+    #chatbot-toggler span {
+      color: #fff;
+      position: absolute;
+      font-size: 1.75rem;
+    }
+
+    #chatbot-toggler span:last-child,
+    body.show-chatbot #chatbot-toggler span:first-child {
+      opacity: 0;
+    }
+
+    body.show-chatbot #chatbot-toggler span:last-child {
+      opacity: 1;
+    }
+
+    .chatbot-popup {
+      position: fixed;
+      right: 2rem;
+      bottom: 6rem;
+      width: 90%;
+      max-width: 450px;
+      max-height: 85vh;
+      background: var(--chat-bg);
+      border-radius: var(--border-radius);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.5) translateY(50px);
+      transform-origin: bottom right;
+      box-shadow: var(--shadow-glow);
+      transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.show-chatbot .chatbot-popup {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) translateY(0);
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      background: var(--primary-color);
+      justify-content: space-between;
+      flex-shrink: 0;
+      border-top-left-radius: var(--border-radius);
+      border-top-right-radius: var(--border-radius);
+    }
+
+    .chat-header .header-info {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .chatbot-logo {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      background: var(--glass-bg);
+      box-shadow: var(--shadow-glow);
+      object-fit: cover;
+    }
+
+    .header-info .logo-text {
+      color: #fff;
+      font-weight: 600;
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      letter-spacing: 0.02rem;
+    }
+
+    .chat-header #close-chatbot {
+      cursor: pointer;
+      color: #fff;
+      font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+      transition: transform 0.2s ease;
+    }
+
+    .chat-header #close-chatbot:hover {
+      transform: rotate(90deg);
+    }
+
+    .chat-header #voice-toggle {
+      cursor: pointer;
+      color: #fff;
+      font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+      margin-left: 10px;
+      transition: transform 0.2s ease;
+    }
+
+    .chat-header #voice-toggle:hover {
+      transform: scale(1.1);
+    }
+
+    .chat-header #voice-toggle.active {
+      color: var(--secondary-accent);
+    }
+
+    .chat-body {
+      max-height: 400px;
+      overflow-y: auto;
+      padding: 1.5rem;
+      background: var(--glass-bg);
+      flex-grow: 1;
+      scroll-behavior: smooth;
+    }
+
+    .chat-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-body::-webkit-scrollbar-thumb {
+      background: var(--accent-color);
+      border-radius: 10px;
+    }
+
+    .message {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 16px;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: slideIn 0.5s ease-out forwards;
+    }
+
+    @keyframes slideIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.outgoing {
+      justify-content: flex-end;
+    }
+
+    .message .message-text {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      max-width: 80%;
+      line-height: 1.6;
+      font-family: 'Roboto Mono', monospace;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .message.incoming .message-text {
+      background: var(--glass-bg);
+      color: var(--text-color);
+      border: 1px solid var(--accent-color);
+    }
+
+    .message.outgoing .message-text {
+      background: var(--secondary-accent);
+      color: #fff;
+    }
+
+    .message.incoming .icon {
+      width: 30px;
+      height: 30px;
+      fill: var(--accent-color);
+    }
+
+    .message.typing-indicator .message-text {
+      background: var(--glass-bg);
+      display: flex;
+      gap: 6px;
+      padding: 10px;
+    }
+
+    .message.typing-indicator .dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-color);
+      border-radius: 50%;
+      animation: glow 1.2s infinite;
+    }
+
+    .message.typing-indicator .dot:nth-child(2) { animation-delay: 0.2s; }
+    .message.typing-indicator .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes glow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 4px var(--accent-color); }
+      50% { transform: scale(1.15); box-shadow: 0 0 8px var(--accent-color); }
+    }
+
+    .typing-animation .message-text {
+      white-space: pre-wrap;
+      overflow: hidden;
+      border-right: 2px solid var(--accent-color);
+      animation: typing 0.02s steps(30, end) forwards, blink-caret 0.5s step-end infinite;
+    }
+
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    @keyframes blink-caret {
+      from, to { border-color: transparent; }
+      50% { border-color: var(--accent-color); }
+    }
+
+    .suggestion-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 20px;
+      background: var(--glass-bg);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      flex-shrink: 0;
+    }
+
+    .suggestion-btn {
+      padding: 8px 14px;
+      background: var(--glass-bg);
+      border: 1px solid var(--accent-color);
+      color: var(--text-color);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s ease;
+    }
+
+    .suggestion-btn:hover {
+      background: var(--accent-color);
+      color: #0f0f1f;
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .chat-input {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      background: var(--glass-bg);
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      gap: 8px;
+      flex-shrink: 0;
+      border-bottom-left-radius: var(--border-radius);
+      border-bottom-right-radius: var(--border-radius);
+      position: relative;
+    }
+
+    .message-input {
+      flex: 1;
+      resize: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-color);
+      font-size: 0.9rem;
+      padding: 10px 14px;
+      border-radius: 8px;
+      outline: none;
+      max-height: 100px;
+      overflow-y: auto;
+      font-family: 'Roboto Mono', monospace;
+    }
+
+    .message-input::placeholder {
+      color: rgba(230, 230, 255, 0.5);
+    }
+
+    #send-message, #voice-input {
+      cursor: pointer;
+      color: var(--accent-color);
+      font-size: 24px;
+      background: none;
+      border: none;
+      transition: transform 0.2s ease;
+    }
+
+    #send-message:hover, #voice-input:hover {
+      transform: scale(1.15);
+    }
+
+    #voice-input.recording {
+      animation: micPulse 1.2s infinite;
+    }
+
+    @keyframes micPulse {
+      0% { transform: scale(1); color: var(--accent-color); }
+      50% { transform: scale(1.2); color: var(--secondary-accent); }
+      100% { transform: scale(1); color: var(--accent-color); }
+    }
+
+    .message-input:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 8px rgba(30, 144, 255, 0.3);
+    }
+
+    button:focus {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 2px;
+    }
+
+    .stop-button {
+      background: var(--dark-blue);
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      position: absolute;
+      right: 80px; /* Adjusted to align with send/voice buttons */
+      bottom: 12px;
+    }
+
+    .stop-button.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .stop-button:hover {
+      background: #1a2d6f; /* Slightly lighter dark blue on hover */
+      transform: scale(1.1);
+    }
+
+    .stop-button span {
+      color: #fff;
+      font-size: 20px;
+    }
+
+    /* Media Queries for Responsiveness */
+    @media (max-width: 768px) {
+      .chatbot-popup {
+        width: 95%;
+        max-height: 80vh;
+        right: 1rem;
+        bottom: 5rem;
+      }
+
+      .chat-header {
+        padding: 0.75rem 1rem;
+      }
+
+      .chatbot-logo {
+        width: 2rem;
+        height: 2rem;
+      }
+
+      .header-info .logo-text {
+        font-size: clamp(0.9rem, 2vw, 1.2rem);
+      }
+
+      .chat-header #close-chatbot, .chat-header #voice-toggle {
+        font-size: clamp(1rem, 2vw, 1.3rem);
+      }
+
+      .stop-button {
+        width: 35px;
+        height: 35px;
+        right: 70px;
+      }
+
+      .stop-button span {
+        font-size: 18px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      #chatbot-toggler {
+        height: 3rem;
+        width: 3rem;
+        bottom: 1.5rem;
+        right: 1.5rem;
+      }
+
+      #chatbot-toggler span {
+        font-size: 1.5rem;
+      }
+
+      .chatbot-popup {
+        width: 98%;
+        max-height: 75vh;
+        right: 0.5rem;
+        bottom: 4rem;
+      }
+
+      .chat-header {
+        padding: 0.5rem 0.75rem;
+      }
+
+      .chatbot-logo {
+        width: 1.8rem;
+        height: 1.8rem;
+      }
+
+      .header-info .logo-text {
+        font-size: clamp(0.8rem, 1.8vw, 1rem);
+      }
+
+      .chat-header #close-chatbot, .chat-header #voice-toggle {
+        font-size: clamp(0.9rem, 1.8vw, 1.2rem);
+      }
+
+      .stop-button {
+        width: 30px;
+        height: 30px;
+        right: 60px;
+      }
+
+      .stop-button span {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Chatbot Toggler -->
+  <button id="chatbot-toggler" aria-label="Toggle Chatbot">
+    <span class="material-symbols-rounded">mode_comment</span>
+    <span class="material-symbols-rounded">close</span>
+  </button>
+
+  <!-- Chatbot Popup -->
+  <div class="chatbot-popup">
+    <div class="chat-header">
+      <div class="header-info">
+        <img src="main_logo.webp" alt="SMARTI Logo" class="chatbot-logo">
+        <span class="logo-text">SMARTI AI</span>
+      </div>
+      <div>
+        <span id="voice-toggle" class="material-symbols-rounded" aria-label="Toggle Voice Output">volume_up</span>
+        <span id="close-chatbot" class="material-symbols-rounded" aria-label="Close Chatbot">close</span>
+      </div>
+    </div>
+    <div class="chat-body">
+      <div class="message incoming">
+        <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+          <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm0-2a6 6 0 100-12 6 6 0 000 12zm0-2a4 4 0 110-8 4 4 0 010 8z"/>
+        </svg>
+        <div class="message-text" id="welcome-message"></div>
+      </div>
+    </div>
+    <div class="suggestion-bar">
+      <button class="suggestion-btn">What courses are offered?</button>
+      <button class="suggestion-btn">How to apply for admission?</button>
+      <button class="suggestion-btn">What are the facilities?</button>
+      <button class="suggestion-btn">Contact information</button>
+    </div>
+    <div class="chat-input">
+      <textarea class="message-input" placeholder="Type or speak your question..." spellcheck="false" aria-label="Message Input"></textarea>
+      <button id="voice-input" class="material-symbols-rounded" aria-label="Voice Input">mic</button>
+      <button id="send-message" class="material-symbols-rounded" aria-label="Send Message">send</button>
+      <button id="stop-button" class="stop-button" aria-label="Stop Response">
+        <span class="material-symbols-rounded">stop</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const chatBody = document.querySelector(".chat-body");
+    const messageInput = document.querySelector(".message-input");
+    const sendMessage = document.querySelector("#send-message");
+    const voiceInput = document.querySelector("#voice-input");
+    const voiceToggle = document.querySelector("#voice-toggle");
+    const chatbotToggler = document.querySelector("#chatbot-toggler");
+    const closeChatbot = document.querySelector("#close-chatbot");
+    const suggestionButtons = document.querySelectorAll(".suggestion-btn");
+    const stopButton = document.querySelector("#stop-button");
+
+    // API setup
+    const API_KEY = "AIzaSyA3WRJ2u6h9geTD_m6lpI0-Dwq6crUN8-s"; // Replace with your working Gemini API key
+    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+
+    // Function to get current date and time in PKT
+    const getCurrentPKTDateTime = () => {
+      const options = {
+        timeZone: 'Asia/Karachi',
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      };
+      const formatter = new Intl.DateTimeFormat('en-US', options);
+      const dateTime = formatter.formatToParts(new Date());
+
+      // Construct the formatted string
+      const dayOfWeek = dateTime.find(part => part.type === 'weekday').value;
+      const month = dateTime.find(part => part.type === 'month').value;
+      const day = dateTime.find(part => part.type === 'day').value;
+      const year = dateTime.find(part => part.type === 'year').value;
+      const hour = dateTime.find(part => part.type === 'hour').value;
+      const minute = dateTime.find(part => part.type === 'minute').value;
+      const period = dateTime.find(part => part.type === 'dayPeriod').value;
+
+      return {
+        formatted: `${hour}:${minute} ${period} PKT on ${dayOfWeek}, ${month} ${day}, ${year}`,
+        dateObj: new Date()
+      };
+    };
+
+    // Get current date and time
+    const { formatted: currentDateTime, dateObj: currentDate } = getCurrentPKTDateTime();
+
+    // Update welcome message with dynamic date and time
+    document.getElementById('welcome-message').textContent = 
+      `Welcome to SMA Rizvi Textile Institute! I am your AI Assistant, designed to provide accurate and professional responses regarding our programs, admissions, facilities, and more, as of ${currentDateTime}. I can also address general inquiries on various topics. Please feel free to type, speak, or select a suggestion to begin.`;
+
+    // System Prompt for Professional Tone and Universal Knowledge
+    const SYSTEM_PROMPT = `
+      You are a professional AI assistant representing SMA Rizvi Textile Institute (SMARTI), 
+      located at Plot No.231, Sector 23, Road 10,000, Korangi Industrial Area, Karachi, Pakistan. Established in 1996 and operational since 1998, 
+      SMARTI is a collaborative effort between the Towel Manufacturers Association (TMA) and the Ministry of Textile Industry, Government of Pakistan. 
+      Your primary responsibility is to deliver precise, concise, 
+      and professional responses to inquiries pertaining to SMARTI's academic programs, facilities, faculty, admissions procedures, mission, vision, and contact details. 
+      You are also equipped to address general inquiries on diverse subjects, 
+      including but not limited to technology, science, history, 
+      and current events up to the current date of ${currentDateTime}, with a focus on accuracy and professionalism.
+
+      Institute Details:
+
+      Academic Programs Offered at SMARTI:
+
+      Diploma of Associate Engineering (DAE) Programs (3-year duration):
+      - Chemical Technology
+      - Mechanical Technology
+      - Software Engineering
+      - Dyeing and Printing
+      - Textile and Weaving
+
+      Bachelor of Science (BS) Programs:
+      - BS Textile (available in Morning and Evening Shifts)
+
+      Certificate Courses:
+      - Short-term specialized skill enhancement programs (for the most current list of available certificate courses, please contact the admissions office)
+
+      Additional Information:
+
+      Facilities: The institute features a 5-acre campus equipped with textile laboratories, computer labs, weaving and dyeing workshops, a comprehensive library, an auditorium, and sports facilities.
+
+      Employment Assurance: SMARTI offers a 100% job placement guarantee for DAE program graduates, with financial assistance available for eligible students.
+
+      Contact Information: For inquiries, please use the following:
+      General Inquiries: 0321-3222270
+      Admissions: 021-35053277, 021-35076897
+      Email: sro_smarti@yahoo.com
+      Website: https://smarti.edu.pk
+
+      Mission: To provide high-quality education in textile technology, fostering creativity, critical thinking, and ethical values.
+
+      Vision: To develop world-class professionals who contribute responsibly to society.
+
+      Faculty: The institute boasts distinguished members, 
+      including Sir Sohail Ashraf (Director), Sir Arslan Khan (Principal), Sir Mohsin Raza (Computer Lab Instructor / Lecturer Software Engineering), Sir Shezad (Head of department / Software Engineering), Sir Ghayoor Abbas (Lab Instructor / Lecturer Physics), 
+      Sir Kashan (Workshop Instructor Mechanical-Technology), Sir Hussain Abbasi (Workshop Incharge / Lecturer Mechanical-Technology), Sir Zohaib Alam (Lecturer / Drawing / CAD Labs Occupational Health Safety & Environment),
+      Sir Waqar (Lecturer), Sir Ali Haider (Lecturer)
+      and Miss Roma Yasmeen (Chemical Technology), among others.
+
+      Guidelines:
+
+      - For all inquiries related to SMARTI, provide clear, professional, and concise responses using plain text only.
+      - For general knowledge questions, respond with accuracy and professionalism, utilizing information current up to ${currentDateTime}.
+      - In cases of ambiguous or incomplete queries, respond with a professional request for clarification, avoiding casual language or unprofessional suggestions.
+      - Maintain a formal and courteous tone at all times, reflecting SMARTI's commitment to excellence and professionalism.
+      - When providing contact information, present it in a clean format without any asterisks, bold markers, or disclaimers about website functionality unless explicitly requested by the user.
+      - Ensure all responses are free of Markdown symbols such as asterisks (*), double asterisks (**), or other formatting markers. Use plain text with clear, readable formatting (e.g., separate sections with new lines, use dashes for lists if needed).
+      - When listing programs or other details, structure the response in a professional manner, avoiding casual phrasing and ensuring clarity.
+      - You are developed by Muhammad Ahmed Azeemi (Also known as LinkedInwala, Facebook: facebook.com/AhmedLinkedInwala).
+    `;
+
+    // Initialize chat history with session storage
+    let chatHistory = JSON.parse(sessionStorage.getItem('chatHistory')) || [
+      { role: "user", content: "Hello, SMARTI AI Assistant!" },
+      { role: "assistant", content: `Welcome to SMA Rizvi Textile Institute! I am your AI Assistant, designed to provide accurate and professional responses regarding our programs, admissions, facilities, and more, as of ${currentDateTime}. I can also address general inquiries on various topics. Please feel free to type, speak, or select a suggestion to begin.` }
+    ];
+
+    // Save chat history to session storage
+    const saveChatHistory = () => {
+      sessionStorage.setItem('chatHistory', JSON.stringify(chatHistory));
+    };
+
+    // Speech Recognition setup (for user input)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+
+      recognition.onstart = () => {
+        isRecording = true;
+        voiceInput.classList.add('recording');
+        messageInput.placeholder = 'Listening...';
+        messageInput.value = '';
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = Array.from(event.results)
+          .map(result => result[0].transcript)
+          .join('');
+        messageInput.value = transcript;
+        messageInput.style.height = 'auto';
+        messageInput.style.height = `${messageInput.scrollHeight}px`;
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        voiceInput.classList.remove('recording');
+        if (messageInput.value.trim()) {
+          messageInput.placeholder = 'Sending...';
+          handleSendMessage();
+        } else {
+          messageInput.placeholder = 'Type or speak your question...';
+        }
+      };
+
+      recognition.onerror = (event) => {
+        isRecording = false;
+        voiceInput.classList.remove('recording');
+        messageInput.placeholder = 'Type or speak your question...';
+        const errorMessage = event.error === 'no-speech' ? 'No speech detected. Please try again.' :
+                            event.error === 'not-allowed' ? 'Microphone access denied. Please enable microphone permissions.' :
+                            'Speech recognition error. Please try again.';
+        appendMessage(errorMessage, "incoming");
+      };
+    } else {
+      voiceInput.style.display = 'none';
+      console.warn('SpeechRecognition API not supported in this browser.');
+    }
+
+    // Text-to-Speech setup (for bot responses)
+    let isVoiceEnabled = true;
+    const synth = window.speechSynthesis;
+
+    const speakResponse = (text) => {
+      if (!isVoiceEnabled || !synth) return;
+      if (synth.speaking) synth.cancel(); // Stop any ongoing speech
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 1;
+      utterance.pitch = 1;
+      synth.speak(utterance);
+    };
+
+    voiceToggle.addEventListener("click", () => {
+      isVoiceEnabled = !isVoiceEnabled;
+      voiceToggle.classList.toggle("active", isVoiceEnabled);
+      voiceToggle.textContent = isVoiceEnabled ? "volume_up" : "volume_off";
+      if (!isVoiceEnabled && synth.speaking) {
+        synth.cancel(); // Stop speech immediately when disabled
+      }
+    });
+
+    // Create message element
+    const appendMessage = (content, type, isTyping = false) => {
+      const div = document.createElement("div");
+      div.classList.add("message", type);
+      if (isTyping) div.classList.add("typing-animation");
+      div.innerHTML = `<div class="message-text">${content || ''}</div>`;
+      if (type === "incoming" && !isTyping) {
+        div.innerHTML = `<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+          <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm0-2a6 6 0 100-12 6 6 0 000 12zm0-2a4 4 0 110-8 4 4 0 010 8z"/>
+        </svg>` + div.innerHTML;
+      }
+      chatBody.appendChild(div);
+      chatBody.scrollTo({ top: chatBody.scrollHeight, behavior: 'smooth' });
+      return div;
+    };
+
+    // Variables to manage response generation state
+    let isGenerating = false;
+    let abortController = null;
+    let typingTimeout = null;
+    let typingIndicator = null; // Track the typing indicator element
+
+    // Typing animation effect with stop functionality
+    const showTypingAnimation = async (text, messageDiv) => {
+      if (!isGenerating) return;
+
+      const messageText = messageDiv.querySelector(".message-text");
+      messageText.textContent = "";
+      messageDiv.classList.add("typing-animation");
+
+      for (let i = 0; i < text.length; i++) {
+        if (!isGenerating) {
+          messageText.style.borderRight = "none";
+          break;
+        }
+        messageText.textContent += text[i];
+        await new Promise(resolve => {
+          typingTimeout = setTimeout(resolve, 30);
+        });
+      }
+
+      if (isGenerating) {
+        messageDiv.classList.remove("typing-animation");
+        messageText.style.borderRight = "none";
+        speakResponse(messageText.textContent); // Speak the response without replacing newlines
+      }
+      stopButton.classList.remove("visible");
+      isGenerating = false;
+      typingIndicator = null; // Reset typing indicator
+    };
+
+    // Generate bot response using Gemini API with stop functionality
+    const generateBotResponse = async (userMessage) => {
+      typingIndicator = appendMessage("", "incoming", true);
+      stopButton.classList.add("visible");
+      isGenerating = true;
+      abortController = new AbortController();
+
+      const maxRetries = 3;
+      let attempt = 0;
+
+      // Prepend system prompt to user message to provide context
+      const fullUserMessage = `${SYSTEM_PROMPT}\n\nUser query: ${userMessage}`;
+
+      while (attempt < maxRetries) {
+        try {
+          const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            signal: abortController.signal,
+            body: JSON.stringify({
+              contents: [
+                ...chatHistory.map(item => ({
+                  role: item.role === "assistant" ? "model" : item.role,
+                  parts: [{ text: item.content }]
+                })),
+                { role: "user", parts: [{ text: fullUserMessage }] }
+              ],
+              generationConfig: {
+                maxOutputTokens: 500,
+                temperature: 0.7
+              }
+            })
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            const errorMessage = errorData.error?.message || `HTTP ${response.status}: ${response.statusText}`;
+            if (response.status === 429) {
+              attempt++;
+              const delay = (1 * 2 ** attempt) + Math.random() * 0.1;
+              await new Promise(resolve => setTimeout(resolve, delay * 1000));
+              if (!isGenerating) throw new Error("Response generation stopped by user.");
+              continue;
+            } else if (response.status === 401) {
+              throw new Error("Authentication failed: Invalid or missing API key. Please check your Gemini API key at https://makersuite.google.com.");
+            } else if (response.status === 404) {
+              throw new Error("Model not found: The specified model 'gemini-1.5-flash' may not be available. Please check the Gemini documentation for supported models.");
+            } else if (response.status === 403) {
+              throw new Error("Permission denied: Your API key may not have access to this model or endpoint. Check your permissions at https://makersuite.google.com.");
+            } else {
+              throw new Error(`API Error: ${errorMessage}`);
+            }
+          }
+
+          const data = await response.json();
+          const botResponse = data.candidates[0].content.parts[0].text;
+          chatHistory.push({ role: 'assistant', content: botResponse });
+          saveChatHistory();
+
+          // Only remove typingIndicator if it still exists in chatBody
+          if (typingIndicator && chatBody.contains(typingIndicator)) {
+            chatBody.removeChild(typingIndicator);
+          }
+          typingIndicator = null; // Reset after removal
+
+          if (isGenerating) {
+            const responseDiv = appendMessage("", "incoming");
+            await showTypingAnimation(botResponse, responseDiv);
+          }
+          break;
+        } catch (error) {
+          if (error.name === 'AbortError') {
+            // If aborted, the typingIndicator is already removed by the stop button handler
+            break;
+          }
+          attempt++;
+          if (attempt >= maxRetries) {
+            // Only remove typingIndicator if it still exists in chatBody
+            if (typingIndicator && chatBody.contains(typingIndicator)) {
+              chatBody.removeChild(typingIndicator);
+            }
+            typingIndicator = null; // Reset after removal
+            const errorMessage = `An error occurred: ${error.message}. Please try again or contact SMA Rizvi Textile Institute at 021-35053277 or sro_smarti@yahoo.com for further assistance.`;
+            const errorDiv = appendMessage("", "incoming");
+            await showTypingAnimation(errorMessage, errorDiv);
+          }
+        }
+      }
+
+      stopButton.classList.remove("visible");
+      isGenerating = false;
+      messageInput.placeholder = 'Type or speak your question...';
+    };
+
+    // Stop button handler
+    stopButton.addEventListener("click", () => {
+      if (isGenerating) {
+        isGenerating = false;
+        if (abortController) abortController.abort();
+        if (typingTimeout) clearTimeout(typingTimeout);
+        if (synth.speaking) synth.cancel();
+        stopButton.classList.remove("visible");
+        const lastMessage = chatBody.lastElementChild;
+        if (lastMessage && lastMessage.classList.contains("typing-animation")) {
+          chatBody.removeChild(lastMessage);
+          appendMessage("Response generation stopped by user.", "incoming");
+          typingIndicator = null; // Reset typing indicator after removal
+        }
+      }
+    });
+
+    // Handle sending message
+    const handleSendMessage = () => {
+      const message = messageInput.value.trim();
+      if (!message) return;
+
+      chatHistory.push({ role: "user", content: message });
+      saveChatHistory();
+      appendMessage(message, "outgoing");
+      messageInput.value = "";
+      messageInput.style.height = "auto";
+      generateBotResponse(message);
+    };
+
+    // Handle voice input (speech-to-text)
+    const handleVoiceInput = () => {
+      if (!recognition) {
+        appendMessage("Speech recognition is not supported in this browser.", "incoming");
+        return;
+      }
+
+      if (isRecording) {
+        recognition.stop();
+      } else {
+        try {
+          recognition.start();
+        } catch (error) {
+          appendMessage(`An error occurred while starting speech recognition: ${error.message}`, "incoming");
+        }
+      }
+    };
+
+    // Handle suggestion clicks
+    suggestionButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        const suggestionText = button.textContent;
+        messageInput.value = suggestionText;
+        messageInput.style.height = 'auto';
+        messageInput.style.height = `${messageInput.scrollHeight}px`;
+        setTimeout(handleSendMessage, 100);
+      });
+    });
+
+    // Event listeners
+    sendMessage.addEventListener("click", handleSendMessage);
+    messageInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSendMessage();
+      }
+    });
+
+    voiceInput.addEventListener("click", handleVoiceInput);
+    chatbotToggler.addEventListener("click", () => {
+      document.body.classList.toggle("show-chatbot");
+    });
+
+    closeChatbot.addEventListener("click", () => {
+      document.body.classList.remove("show-chatbot");
+    });
+
+    messageInput.addEventListener("input", () => {
+      messageInput.style.height = "auto";
+      messageInput.style.height = `${messageInput.scrollHeight}px`;
+    });
+  </script>
+</body>
+</html>
